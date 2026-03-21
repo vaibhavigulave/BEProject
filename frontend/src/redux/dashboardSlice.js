@@ -17,6 +17,7 @@ export const fetchDashboardData = createAsyncThunk(
                 salesTrend: trendRes.data,
                 lowStock: stockRes.data,
                 segments: segmentsRes.data.summary,
+                segmentData: segmentsRes.data.raw_data,
             };
         } catch (err) {
             console.error("Dashboard fetch error", err)

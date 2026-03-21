@@ -38,8 +38,8 @@ const card = (extra = {}) => ({
     background: '#0e101c', border: '1px solid rgba(255,255,255,0.07)',
     borderRadius: '16px', boxSizing: 'border-box', ...extra,
 });
-const label10 = { fontSize: '10px', fontWeight: 700, color: '#3d4466', letterSpacing: '0.8px', textTransform: 'uppercase', marginBottom: '4px' };
-const muted = { fontSize: '13px', color: '#4a5580' };
+const label10 = { fontSize: '10px', fontWeight: 700, color: '#8892b0', letterSpacing: '0.8px', textTransform: 'uppercase', marginBottom: '4px' };
+const muted = { fontSize: '13px', color: '#8892b0' };
 const badge = (c) => ({ display: 'inline-block', padding: '3px 10px', borderRadius: '100px', background: `${c}20`, color: c, fontSize: '11px', fontWeight: 700 });
 const input = (extra = {}) => ({
     width: '100%', padding: '10px 12px', background: 'rgba(255,255,255,0.04)',

@@ -38,10 +38,10 @@ const statCard = (accent = ACCENT) => ({
 const gridTwo = { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' };
 const gridThree = { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px' };
 
-const label = { fontSize: '12px', fontWeight: 600, color: '#4a5580', letterSpacing: '0.8px', textTransform: 'uppercase', marginBottom: '6px' };
+const label = { fontSize: '12px', fontWeight: 700, color: '#8892b0', letterSpacing: '0.8px', textTransform: 'uppercase', marginBottom: '6px' };
 const bigNum = { fontSize: '32px', fontWeight: 900, color: 'white', letterSpacing: '-1px', lineHeight: 1 };
 const sectionTitle = { fontSize: '17px', fontWeight: 800, color: 'white', marginBottom: '20px', letterSpacing: '-0.3px' };
-const muted = { color: '#4a5580', fontSize: '13px' };
+const muted = { color: '#8892b0', fontSize: '13px' };
 
 const badge = (color = '#6366f1') => ({
     display: 'inline-block',
@@ -54,8 +54,8 @@ const badge = (color = '#6366f1') => ({
     letterSpacing: '0.3px',
 });
 
-const tt = { backgroundColor: '#1a1d2e', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '10px', color: '#e2e8f0' };
-const axis = { stroke: '#2e3350', fontSize: 11 };
+const tt = { backgroundColor: '#1a1d2e', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '10px', color: '#e2e8f0' };
+const axis = { stroke: '#4a5580', fontSize: 11, tick: { fill: '#8892b0' } };
 
 // ─── Simulated extra data ─────────────────────────────────────────────────────
 const MONTHLY_REVENUE = [
@@ -102,7 +102,12 @@ const ACTIVITY = [
 
 
 // ─── Tooltip styles ───────────────────────────────────────────────────────────
-const tooltipStyle = { contentStyle: tt, cursor: { stroke: 'rgba(255,255,255,0.05)', fill: 'rgba(255,255,255,0.02)' } };
+const tooltipStyle = {
+    contentStyle: tt,
+    labelStyle: { color: '#e2e8f0' },
+    itemStyle: { color: '#e2e8f0' },
+    cursor: { stroke: 'rgba(255,255,255,0.05)', fill: 'rgba(255,255,255,0.02)' }
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 const ManagerDashboard = () => {
@@ -250,7 +255,7 @@ const ManagerDashboard = () => {
                                             <stop offset="95%" stopColor={ACCENT} stopOpacity={0} />
                                         </linearGradient>
                                     </defs>
-                                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.12)" />
                                     <XAxis dataKey="date" {...axis} />
                                     <YAxis {...axis} />
                                     <Tooltip {...tooltipStyle} />
@@ -264,7 +269,7 @@ const ManagerDashboard = () => {
                             <div style={sectionTitle}>Hourly Sales Distribution</div>
                             <ResponsiveContainer width="100%" height={260}>
                                 <BarChart data={HOURLY_SALES}>
-                                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.12)" />
                                     <XAxis dataKey="h" {...axis} />
                                     <YAxis {...axis} />
                                     <Tooltip {...tooltipStyle} />
@@ -286,7 +291,7 @@ const ManagerDashboard = () => {
                                             <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
                                         </linearGradient>
                                     </defs>
-                                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.12)" />
                                     <XAxis dataKey="month" {...axis} />
                                     <YAxis {...axis} />
                                     <Tooltip {...tooltipStyle} />
@@ -300,7 +305,7 @@ const ManagerDashboard = () => {
                             <div style={sectionTitle}>Top Selling Products</div>
                             <ResponsiveContainer width="100%" height={240}>
                                 <BarChart data={data.topProducts} layout="vertical">
-                                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" horizontal={false} />
+                                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" horizontal={false} />
                                     <XAxis type="number" {...axis} />
                                     <YAxis type="category" dataKey="name" {...axis} width={110} />
                                     <Tooltip {...tooltipStyle} />
@@ -310,21 +315,8 @@ const ManagerDashboard = () => {
                         </div>
                     </div>
 
-                    {/* Customer Segments + Staff */}
-                    <div style={gridTwo}>
-                        <div style={card()}>
-                            <div style={sectionTitle}>Customer RFM Segments</div>
-                            <ResponsiveContainer width="100%" height={260}>
-                                <PieChart>
-                                    <Pie data={data.segments} cx="50%" cy="50%" innerRadius={60} outerRadius={100} paddingAngle={5} dataKey="value">
-                                        {data.segments?.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-                                    </Pie>
-                                    <Tooltip contentStyle={tt} />
-                                    <Legend iconType="circle" />
-                                </PieChart>
-                            </ResponsiveContainer>
-                        </div>
-
+                    {/* Staff */}
+                    <div>
                         <div style={card()}>
                             <div style={sectionTitle}>Staff Performance</div>
                             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -399,7 +391,7 @@ const ManagerDashboard = () => {
                                 <div style={sectionTitle}>Forecast vs Actual (Last 5 Days + Prediction)</div>
                                 <ResponsiveContainer width="100%" height={280}>
                                     <LineChart data={forecastChartData}>
-                                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
                                         <XAxis dataKey="day" {...axis} />
                                         <YAxis {...axis} />
                                         <Tooltip {...tooltipStyle} />
@@ -419,6 +411,84 @@ const ManagerDashboard = () => {
                             <div style={muted}>The HA-LSTM model analyzes rolling sales history to predict demand.</div>
                         </div>
                     )}
+                </div>
+            )}
+
+            {/* ══════════════ SEGMENTATION TAB ══════════════════════════════════════ */}
+            {tab === 'segments' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                    <div style={gridTwo}>
+                        <div style={card()}>
+                            <div style={sectionTitle}>Segmentation Summary (K-Means)</div>
+                            <ResponsiveContainer width="100%" height={260}>
+                                <PieChart>
+                                    <Pie data={data.segments} cx="50%" cy="50%" innerRadius={60} outerRadius={100} paddingAngle={5} dataKey="value">
+                                        {data.segments?.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                                    </Pie>
+                                    <Tooltip {...tooltipStyle} />
+                                    <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px', color: '#c8d0e7' }} />
+                                </PieChart>
+                            </ResponsiveContainer>
+                        </div>
+
+                        <div style={card()}>
+                            <div style={sectionTitle}>What is RFM?</div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                                {[
+                                    { label: 'Recency (R)', desc: 'Days since last purchase. Lower is better.', icon: '🕒' },
+                                    { label: 'Frequency (F)', desc: 'Total number of transactions. Higher is better.', icon: '🔄' },
+                                    { label: 'Monetary (M)', desc: 'Total revenue from this customer. Higher is better.', icon: '💰' },
+                                ].map(item => (
+                                    <div key={item.label} style={{ display: 'flex', gap: '14px' }}>
+                                        <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', flexShrink: 0 }}>
+                                            {item.icon}
+                                        </div>
+                                        <div>
+                                            <div style={{ fontSize: '14px', fontWeight: 700, color: 'white' }}>{item.label}</div>
+                                            <div style={muted}>{item.desc}</div>
+                                        </div>
+                                    </div>
+                                ))}
+                                <div style={{ marginTop: '10px', padding: '12px', background: 'rgba(139,92,246,0.1)', border: '1px solid rgba(139,92,246,0.2)', borderRadius: '10px', fontSize: '12px', color: '#c084fc' }}>
+                                    ✨ <strong>AI Insight:</strong> K-Means clustering uses these 3 dimensions to group users automatically without manual rules.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style={card()}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                            <div style={sectionTitle}>Customer RFM Scores</div>
+                            <span style={badge('#10b981')}>{data.segmentData?.length || 0} Customers Analyzed</span>
+                        </div>
+                        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                            <thead>
+                                <tr>
+                                    {['Customer ID', 'Phone', 'Recency', 'Frequency', 'Monetary', 'AI Segment'].map(h => (
+                                        <th key={h} style={{ textAlign: 'left', padding: '12px 14px', color: '#3d4466', fontSize: '11px', fontWeight: 700, letterSpacing: '0.8px', textTransform: 'uppercase', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>{h}</th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {data.segmentData?.map((c, i) => (
+                                    <tr key={i} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+                                        <td style={{ padding: '14px', ...muted, fontSize: '12px' }}>...{c.id.slice(-6)}</td>
+                                        <td style={{ padding: '14px', color: 'white', fontWeight: 600, fontSize: '13px' }}>{c.phone || 'Guest'}</td>
+                                        <td style={{ padding: '14px', fontSize: '13px' }}>{c.recency} days</td>
+                                        <td style={{ padding: '14px', fontSize: '13px' }}>{c.frequency} txns</td>
+                                        <td style={{ padding: '14px', color: 'white', fontWeight: 700, fontSize: '13px' }}>${c.monetary.toFixed(2)}</td>
+                                        <td style={{ padding: '14px' }}>
+                                            <span style={badge(
+                                                c.segment === 'Big Spenders' ? '#8b5cf6' :
+                                                c.segment === 'Loyal' ? '#10b981' :
+                                                c.segment === 'New' ? '#6366f1' : '#ef4444'
+                                            )}>{c.segment}</span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             )}
 

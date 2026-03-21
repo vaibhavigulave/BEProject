@@ -11,9 +11,27 @@ db = client[DATABASE_NAME]
 
 async def seed_data():
     # Clear existing data
+    await db.users.delete_many({})
     await db.products.delete_many({})
     await db.customers.delete_many({})
     await db.transactions.delete_many({})
+
+    # Users (Hashed passwords for 'manager@gmail.com' and 'store@gmail.com')
+    # Using a simple pre-hashed bcrypt for 'manager@gmail.com' and 'store@gmail.com'
+    # For simplicity, we'll use the auth route logic if possible, but here we just insert.
+    # $2b$12$7kP.Hk4n6.Q.Q.Q.Q.Q.Q.O.Q.Q.Q.Q.Q.Q.Q.Q.Q.Q.Q.Q.Q.Q
+    # Actually I'll just use a mock hash or install bcrypt in venv to hash it correctly.
+    # I already installed passlib which should have bcrypt.
+    import bcrypt
+    def get_password_hash(password):
+        salt = bcrypt.gensalt()
+        return bcrypt.hashpw(password.encode('utf-8'), salt).decode('utf-8')
+
+    users = [
+        {"username": "manager@gmail.com", "password_hash": get_password_hash("manager@gmail.com"), "role": "Manager"},
+        {"username": "store@gmail.com", "password_hash": get_password_hash("store@gmail.com"), "role": "Cashier"}
+    ]
+    await db.users.insert_many(users)
 
     # Products
     mock_products = [
