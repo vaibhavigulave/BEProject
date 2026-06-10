@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchDashboardData, predictDemand } from '../redux/dashboardSlice';
+import api from '../services/api';
 import {
     LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
     BarChart, Bar, PieChart, Pie, Cell, Legend, AreaChart, Area
@@ -109,6 +110,45 @@ const tooltipStyle = {
     cursor: { stroke: 'rgba(255,255,255,0.05)', fill: 'rgba(255,255,255,0.02)' }
 };
 
+const modalOverlayStyle = {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+    background: 'rgba(5, 6, 12, 0.85)',
+    backdropFilter: 'blur(8px)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1000,
+};
+
+const modalContentStyle = {
+    background: '#0d0f1e',
+    border: '1px solid rgba(255, 255, 255, 0.08)',
+    borderRadius: '20px',
+    padding: '32px',
+    width: '100%',
+    maxWidth: '500px',
+    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.5)',
+    position: 'relative',
+};
+
+const inputStyle = {
+    width: '100%',
+    padding: '12px 14px',
+    background: 'rgba(255, 255, 255, 0.04)',
+    border: '1px solid rgba(255, 255, 255, 0.1)',
+    borderRadius: '10px',
+    color: '#e2e8f0',
+    fontSize: '14px',
+    outline: 'none',
+    fontFamily: 'inherit',
+    marginBottom: '16px',
+    boxSizing: 'border-box',
+};
+
 // ─────────────────────────────────────────────────────────────────────────────
 const ManagerDashboard = () => {
     const dispatch = useDispatch();
@@ -117,7 +157,23 @@ const ManagerDashboard = () => {
     const tab = searchParams.get('tab') || 'overview';
     const [selectedProduct, setSelectedProduct] = useState('');
 
+    const [productsList, setProductsList] = useState([]);
+    const [selectedCustomerCard, setSelectedCustomerCard] = useState(null);
+    const [editingCustomer, setEditingCustomer] = useState(null);
+    const [editName, setEditName] = useState('');
+    const [editPhone, setEditPhone] = useState('');
+    const [exportForecastFormat, setExportForecastFormat] = useState('pdf');
+    const [exportCustomerFormat, setExportCustomerFormat] = useState('pdf');
+
     useEffect(() => { dispatch(fetchDashboardData()); }, [dispatch]);
+
+    useEffect(() => {
+        api.get('/products/')
+            .then(res => {
+                setProductsList(res.data);
+            })
+            .catch(err => console.error("Error loading products", err));
+    }, []);
 
     const handlePredict = () => { if (selectedProduct) dispatch(predictDemand(selectedProduct)); };
 
@@ -363,11 +419,9 @@ const ManagerDashboard = () => {
                                 style={{ flex: 1, padding: '12px 14px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', color: '#e2e8f0', fontSize: '14px', outline: 'none', fontFamily: 'inherit' }}
                             >
                                 <option value="">Select a product...</option>
-                                <option value="1">Wireless Mouse</option>
-                                <option value="2">Mechanical Keyboard</option>
-                                <option value="3">HD Monitor 24"</option>
-                                <option value="4">USB-C Hub</option>
-                                <option value="5">Noise Cancelling Headphones</option>
+                                {productsList.map(p => (
+                                    <option key={p.id} value={p.id}>{p.name}</option>
+                                ))}
                             </select>
                             <button
                                 onClick={handlePredict}
@@ -464,7 +518,7 @@ const ManagerDashboard = () => {
                         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                             <thead>
                                 <tr>
-                                    {['Customer ID', 'Phone', 'Recency', 'Frequency', 'Monetary', 'AI Segment'].map(h => (
+                                    {['Customer ID', 'Phone', 'Recency', 'Frequency', 'Monetary', 'AI Segment', 'Actions'].map(h => (
                                         <th key={h} style={{ textAlign: 'left', padding: '12px 14px', color: '#3d4466', fontSize: '11px', fontWeight: 700, letterSpacing: '0.8px', textTransform: 'uppercase', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>{h}</th>
                                     ))}
                                 </tr>
@@ -483,6 +537,24 @@ const ManagerDashboard = () => {
                                                 c.segment === 'Loyal' ? '#10b981' :
                                                 c.segment === 'New' ? '#6366f1' : '#ef4444'
                                             )}>{c.segment}</span>
+                                        </td>
+                                        <td style={{ padding: '14px', display: 'flex', gap: '8px' }}>
+                                            <button
+                                                onClick={() => setSelectedCustomerCard(c)}
+                                                style={{ padding: '6px 12px', background: 'rgba(99,102,241,0.15)', border: '1px solid rgba(99,102,241,0.25)', color: '#818cf8', borderRadius: '8px', fontSize: '12px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}
+                                            >
+                                                📄 Report Card
+                                            </button>
+                                            <button
+                                                onClick={() => {
+                                                    setEditingCustomer(c);
+                                                    setEditName(c.name || `Customer ${c.id.slice(-4)}`);
+                                                    setEditPhone(c.phone || '');
+                                                }}
+                                                style={{ padding: '6px 12px', background: 'rgba(16,185,129,0.15)', border: '1px solid rgba(16,185,129,0.25)', color: '#34d399', borderRadius: '8px', fontSize: '12px', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}
+                                            >
+                                                ✏️ Edit
+                                            </button>
                                         </td>
                                     </tr>
                                 ))}
@@ -549,29 +621,176 @@ const ManagerDashboard = () => {
             {/* ══════════════ REPORTS TAB ══════════════════════════════════════ */}
             {tab === 'reports' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                    <div style={gridThree}>
-                        {[
-                            { icon: '📊', title: 'Daily Sales Report', desc: 'All transactions from today', color: '#6366f1', period: 'Today' },
-                            { icon: '📅', title: 'Weekly Summary', desc: 'Revenue & top items this week', color: '#10b981', period: 'This Week' },
-                            { icon: '🗓️', title: 'Monthly Report', desc: 'Full financial overview', color: '#8b5cf6', period: 'This Month' },
-                            { icon: '👥', title: 'Customer Report', desc: 'RFM segments & retention', color: '#f59e0b', period: 'All Time' },
-                            { icon: '📦', title: 'Inventory Report', desc: 'Stock levels & movements', color: '#06b6d4', period: 'Current' },
-                            { icon: '🤖', title: 'AI Forecast Report', desc: 'Demand predictions export', color: '#ec4899', period: 'Next 7 Days' },
-                        ].map(r => (
-                            <div key={r.title} style={{ ...card(), cursor: 'pointer' }}>
-                                <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: `${r.color}18`, border: `1px solid ${r.color}25`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', marginBottom: '16px' }}>
-                                    {r.icon}
-                                </div>
-                                <div style={{ color: 'white', fontWeight: 700, fontSize: '15px', marginBottom: '6px' }}>{r.title}</div>
-                                <div style={{ ...muted, marginBottom: '16px' }}>{r.desc}</div>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <span style={badge(r.color)}>{r.period}</span>
-                                    <button style={{ background: 'none', border: 'none', color: r.color, fontWeight: 700, fontSize: '13px', cursor: 'pointer', fontFamily: 'inherit' }}>
-                                        Export CSV →
-                                    </button>
-                                </div>
+                    <div style={gridTwo}>
+                        {/* Demand Forecast Report Panel */}
+                        <div style={card()}>
+                            <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '16px' }}>
+                                <span style={{ fontSize: '24px' }}>🤖</span>
+                                <div style={sectionTitle}>Demand Forecasting Report</div>
                             </div>
-                        ))}
+                            <p style={{ ...muted, marginBottom: '20px', lineHeight: '1.4' }}>
+                                Generate an inventory optimization sheet containing product stock levels, LSTM AI demand predictions, sales trends, reorder recommendations, and demand statuses.
+                            </p>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
+                                <label style={{ ...label, marginBottom: 0 }}>Format:</label>
+                                <select
+                                    value={exportForecastFormat}
+                                    onChange={e => setExportForecastFormat(e.target.value)}
+                                    style={{ padding: '8px 12px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#e2e8f0', fontSize: '13px', outline: 'none', fontFamily: 'inherit' }}
+                                >
+                                    <option value="pdf">PDF Document (.pdf)</option>
+                                    <option value="excel">Excel Sheet (.xlsx)</option>
+                                    <option value="csv">CSV File (.csv)</option>
+                                </select>
+                            </div>
+                            <button
+                                onClick={() => window.open(`http://127.0.0.1:8000/api/ml/forecast-report?format=${exportForecastFormat}`)}
+                                style={{ width: '100%', padding: '12px', background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', border: 'none', color: 'white', borderRadius: '10px', fontWeight: 700, cursor: 'pointer', fontSize: '14px', fontFamily: 'inherit' }}
+                            >
+                                📥 Generate & Export Report
+                            </button>
+                        </div>
+
+                        {/* Customer Segmentation CRM Report Panel */}
+                        <div style={card()}>
+                            <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '16px' }}>
+                                <span style={{ fontSize: '24px' }}>👥</span>
+                                <div style={sectionTitle}>Customer Segmentation CRM Report</div>
+                            </div>
+                            <p style={{ ...muted, marginBottom: '20px', lineHeight: '1.4' }}>
+                                Generate a customer analytics sheet containing RFM scores, classified AI segment labels, purchase totals, visit counts, and contact information.
+                            </p>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
+                                <label style={{ ...label, marginBottom: 0 }}>Format:</label>
+                                <select
+                                    value={exportCustomerFormat}
+                                    onChange={e => setExportCustomerFormat(e.target.value)}
+                                    style={{ padding: '8px 12px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#e2e8f0', fontSize: '13px', outline: 'none', fontFamily: 'inherit' }}
+                                >
+                                    <option value="pdf">PDF Document (.pdf)</option>
+                                    <option value="excel">Excel Sheet (.xlsx)</option>
+                                    <option value="csv">CSV File (.csv)</option>
+                                </select>
+                            </div>
+                            <button
+                                onClick={() => window.open(`http://127.0.0.1:8000/api/ml/customer-report?format=${exportCustomerFormat}`)}
+                                style={{ width: '100%', padding: '12px', background: 'linear-gradient(135deg, #10b981, #059669)', border: 'none', color: 'white', borderRadius: '10px', fontWeight: 700, cursor: 'pointer', fontSize: '14px', fontFamily: 'inherit' }}
+                            >
+                                📥 Generate & Export Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* --- Modals Render Area --- */}
+            {editingCustomer && (
+                <div style={modalOverlayStyle}>
+                    <div style={modalContentStyle}>
+                        <div style={sectionTitle}>Edit Customer CRM Details</div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            <div>
+                                <label style={{ ...label, display: 'block', marginBottom: '8px' }}>Customer Name</label>
+                                <input
+                                    type="text"
+                                    value={editName}
+                                    onChange={e => setEditName(e.target.value)}
+                                    style={inputStyle}
+                                    placeholder="Enter customer name..."
+                                />
+                            </div>
+                            <div>
+                                <label style={{ ...label, display: 'block', marginBottom: '8px' }}>Contact Phone</label>
+                                <input
+                                    type="text"
+                                    value={editPhone}
+                                    onChange={e => setEditPhone(e.target.value)}
+                                    style={inputStyle}
+                                    placeholder="Enter phone number..."
+                                />
+                            </div>
+                            <div style={{ display: 'flex', gap: '12px', marginTop: '16px', justifyContent: 'flex-end' }}>
+                                <button
+                                    onClick={() => setEditingCustomer(null)}
+                                    style={{ padding: '10px 20px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', color: '#8892b0', borderRadius: '10px', fontWeight: 700, cursor: 'pointer', fontSize: '14px', fontFamily: 'inherit' }}
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={async () => {
+                                        try {
+                                            const res = await api.put(`/ml/customers/${editingCustomer.id}`, { name: editName, phone: editPhone });
+                                            if (res.data.error) {
+                                                alert(res.data.error);
+                                            } else {
+                                                setEditingCustomer(null);
+                                                dispatch(fetchDashboardData());
+                                            }
+                                        } catch (err) {
+                                            console.error(err);
+                                            alert("Failed to update customer");
+                                        }
+                                    }}
+                                    style={{ padding: '10px 20px', background: 'linear-gradient(135deg, #10b981, #059669)', border: 'none', color: 'white', borderRadius: '10px', fontWeight: 700, cursor: 'pointer', fontSize: '14px', fontFamily: 'inherit' }}
+                                >
+                                    Save Changes
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {selectedCustomerCard && (
+                <div style={modalOverlayStyle}>
+                    <div style={{ ...modalContentStyle, maxWidth: '460px' }}>
+                        <div style={{ ...sectionTitle, textAlign: 'center', color: '#818cf8', fontSize: '19px', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '16px', marginBottom: '24px' }}>
+                            CUSTOMER REPORT CARD
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '24px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.04)', paddingBottom: '8px' }}>
+                                <span style={muted}>Customer Name</span>
+                                <span style={{ color: 'white', fontWeight: 700 }}>{selectedCustomerCard.name || 'N/A'}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.04)', paddingBottom: '8px' }}>
+                                <span style={muted}>Contact Phone</span>
+                                <span style={{ color: 'white', fontWeight: 600 }}>{selectedCustomerCard.phone || 'N/A'}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.04)', paddingBottom: '8px' }}>
+                                <span style={muted}>Customer ID</span>
+                                <span style={{ ...muted, fontSize: '11px' }}>{selectedCustomerCard.id}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.04)', paddingBottom: '8px' }}>
+                                <span style={muted}>AI Segment</span>
+                                <span style={badge(
+                                    selectedCustomerCard.segment === 'Big Spenders' ? '#8b5cf6' :
+                                    selectedCustomerCard.segment === 'Loyal' ? '#10b981' :
+                                    selectedCustomerCard.segment === 'New' ? '#6366f1' : '#ef4444'
+                                )}>{selectedCustomerCard.segment}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.04)', paddingBottom: '8px' }}>
+                                <span style={muted}>Total Spent</span>
+                                <span style={{ color: '#10b981', fontWeight: 700 }}>${selectedCustomerCard.monetary.toFixed(2)}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.04)', paddingBottom: '8px' }}>
+                                <span style={muted}>Total Orders</span>
+                                <span style={{ color: 'white', fontWeight: 700 }}>{selectedCustomerCard.frequency}</span>
+                            </div>
+                        </div>
+                        <div style={{ display: 'flex', gap: '12px', justifyContent: 'space-between' }}>
+                            <button
+                                onClick={() => window.open(`http://127.0.0.1:8000/api/ml/customer-card/${selectedCustomerCard.id}`)}
+                                style={{ flex: 1, padding: '12px', background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', border: 'none', color: 'white', borderRadius: '10px', fontWeight: 700, cursor: 'pointer', fontSize: '13px', fontFamily: 'inherit', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                            >
+                                📥 Download PDF
+                            </button>
+                            <button
+                                onClick={() => setSelectedCustomerCard(null)}
+                                style={{ padding: '12px 20px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', color: '#8892b0', borderRadius: '10px', fontWeight: 700, cursor: 'pointer', fontSize: '13px', fontFamily: 'inherit' }}
+                            >
+                                Close
+                            </button>
+                        </div>
                     </div>
                 </div>
             )}

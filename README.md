@@ -129,7 +129,11 @@ cd "Website 2"
 
 # Create virtual environment
 python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
+.\venv\Scripts\Activate.ps1
+       # Windows: venv\Scripts\activate
+
+#$env:PYTHONPATH=".."
+
 
 # Install dependencies
 pip install fastapi motor pymongo python-jose passlib python-multipart uvicorn

@@ -149,6 +149,7 @@ const MANAGER_TABS = [
   { key: 'forecast',   label: 'AI Forecast',  icon: '⚡' },
   { key: 'inventory',  label: 'Inventory',    icon: '◫' },
   { key: 'segments',   label: 'Segmentation', icon: '👥' },
+  { key: 'reports',    label: 'Reports',      icon: '📊' },
 ];
 
 
