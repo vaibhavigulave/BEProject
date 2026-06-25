@@ -142,7 +142,8 @@ pip install fastapi motor pymongo python-jose passlib python-multipart uvicorn
 python seed.py
 
 # Start the backend
-uvicorn backend.main:app --reload --port 8000
+uvicorn main:app --reload --port 8000
+
 ```
 
 ### 2. Frontend Setup
