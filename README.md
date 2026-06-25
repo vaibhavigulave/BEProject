@@ -125,25 +125,28 @@ Website 2/
 ### 1. Backend Setup
 
 ```bash
-cd "Website 2"
+# Navigate to the project root directory
+cd POS-Project-
 
-# Create virtual environment
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-       # Windows: venv\Scripts\activate
+# Create virtual environment inside backend directory
+python -m venv backend/venv
 
-#$env:PYTHONPATH=".."
-
+# Activate virtual environment
+# Windows (PowerShell):
+.\backend\venv\Scripts\Activate.ps1
+# Windows (CMD):
+.\backend\venv\Scripts\activate.bat
+# Linux/macOS:
+source backend/venv/bin/activate
 
 # Install dependencies
-pip install fastapi motor pymongo python-jose passlib python-multipart uvicorn
+pip install -r backend/requirements.txt
 
 # Seed the database (first time only)
-python seed.py
+python backend/seed.py
 
-# Start the backend
-uvicorn main:app --reload --port 8000
-
+# Start the backend (Always run this from the project root directory)
+python -m uvicorn backend.main:app --reload --port 8000
 ```
 
 ### 2. Frontend Setup
