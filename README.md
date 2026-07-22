@@ -126,7 +126,7 @@ Website 2/
 
 ```bash
 # Navigate to the project root directory
-cd POS-Project-
+cd POS-Project-,
 
 # Create virtual environment inside backend directory
 python -m venv backend/venv
